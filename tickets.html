@@ -590,6 +590,10 @@
 
     <div class="events-list">
 
+      <!-- ══ AGENDA AUTOMATIQUE — plateaux publiés depuis l'app (agenda-auto.js) ══
+           Ne rien écrire à la main ici : le contenu est remplacé au chargement. -->
+      <div id="agenda-auto" aria-live="polite"></div>
+
       <!-- Chez Macha × ALMA — nouveau lieu, Watermael-Boitsfort (26 Novembre) -->
       <div class="event-row featured" id="alma-26-novembre" data-date="2026-11-26">
         <a class="event-card" href="mailto:info@chezmacha.be?subject=R%C3%A9servation%20Chez%20Macha%20%C3%A0%20ALMA%20-%2026%20novembre">
@@ -878,5 +882,6 @@
       });
     })();
   </script>
+  <script src="agenda-auto.js?v=20261204" defer></script>
 </body>
 </html>
