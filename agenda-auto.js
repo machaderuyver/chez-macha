@@ -55,7 +55,7 @@
         ((p.prix || artistes) ? '<div class="event-meta" style="margin-top:0.3rem;">' +
           (p.prix ? '<span style="color:var(--yellow);font-weight:700;">🎟 ' + esc(p.prix) + '</span>' : '') +
           (artistes ? '<span>🎤 ' + esc(artistes) + '</span>' : '') + '</div>' : '') +
-        (p.description ? '<p style="margin-top:0.45rem;font-size:0.85rem;line-height:1.45;color:var(--text-muted);">' + esc(p.description) + '</p>' : '') +
+        (p.description ? '<p style="margin-top:0.45rem;font-size:0.85rem;line-height:1.45;color:var(--text-muted);white-space:pre-line;">' + esc(p.description) + '</p>' : '') +
       '</div>' +
       (p.complet
         ? '<span class="ticket-btn-past" aria-disabled="true">Complet</span>'
