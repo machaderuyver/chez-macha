@@ -1799,13 +1799,13 @@
   </header>
   <!-- Menu mobile -->
 
-  <!-- Bandeau du haut : prochaine date (bascule automatiquement après la soirée, voir ALMA_EVENT) -->
+  <!-- Bandeau du haut : prochaine date, remplie automatiquement depuis l'app (voir PROCHAINE DATE AUTO en bas de page) -->
   <div class="top-banner">
-    <div class="tb-msg" data-tb="avant">
+    <div class="tb-msg" data-tb="avant" hidden>
       <span class="tb-txt">🎤 Jeu. 26/11 · Chez Macha × ALMA · <span style="white-space:nowrap">Entrée libre, sortie au chapeau (5&nbsp;€ min.)</span></span>
       <a class="tb-btn" href="#prochaine-date">Je réserve →</a>
     </div>
-    <div class="tb-msg" data-tb="apres" hidden>
+    <div class="tb-msg" data-tb="apres">
       <span class="tb-txt">D'autres plateaux cet hiver</span>
       <a class="tb-btn" data-lien="prevenir" href="#newsletter">Prévenez-moi →</a>
     </div>
@@ -1844,10 +1844,10 @@
   <section class="sec duo" aria-label="À l'affiche">
     <div class="sec-inner duo-grid">
 
-      <!-- ✏️ PROCHAINE DATE — ALMA (lien de réservation : voir ALMA_EVENT en bas de page)
-           Se transforme en « Merci à tous ! » après la soirée, puis disparaît seule 7 jours plus tard. -->
+      <!-- PROCHAINE DATE — remplie automatiquement avec le prochain plateau publié depuis l'app
+           (https://chezmacha-assistant.vercel.app/api/agenda). Sans plateau à venir : message « Prochaine date bientôt ». -->
       <div class="alma" id="prochaine-date">
-        <div class="alma-card">
+        <div class="alma-card" hidden>
           <div class="alma-cal" aria-hidden="true">
             <span class="alma-cal-j">Jeu.</span>
             <span class="alma-cal-d">26</span>
@@ -1871,10 +1871,10 @@
             <p class="alma-suite">D'autres plateaux cet hiver — <a data-lien="prevenir" href="#newsletter">inscris-toi pour être prévenu·e</a></p>
           </div>
         </div>
-        <div class="alma-merci" hidden>
+        <div class="alma-merci">
           <span class="alma-merci-ico" aria-hidden="true">🦒</span>
           <div>
-            <p class="alma-merci-t">Merci à tous&nbsp;!</p>
+            <p class="alma-merci-t">On prépare la suite&nbsp;!</p>
             <p class="alma-merci-s">Prochaine date bientôt — sois le premier informé.</p>
           </div>
           <a class="cm-btn cm-btn--p" data-lien="prevenir" href="#newsletter">🔔 Prévenez-moi</a>
@@ -2738,67 +2738,150 @@
       nums.forEach(function (n) { obs.observe(n); });
     })();
 
-    /* ══ ✏️ PROCHAINE DATE — ALMA ══
-       reservation : lien de réservation (vide = e-mail à info@chezmacha.be) */
-    var ALMA_EVENT = {
-      debut:       '2026-11-26T19:30:00+01:00',
-      fin:         '2026-11-26T23:00:00+01:00', // après : « Merci à tous ! »
-      masquerApres: 7,                           // jours de « Merci » avant disparition du bloc
-      reservation: ''
-    };
+    /* ══ PROCHAINE DATE AUTO ══
+       Met en avant le prochain plateau publié depuis l'app Chez Macha (bouton « Publier »
+       de la fiche plateau) : bloc « Prochaine date », bandeau du haut, barre mobile du bas
+       et bouton « Réserver » du menu. Rien à modifier ici à chaque nouvelle date.
+       Source : https://chezmacha-assistant.vercel.app/api/agenda */
     (function () {
-      var now = new Date(), debut = new Date(ALMA_EVENT.debut), fin = new Date(ALMA_EVENT.fin);
-      if (now >= fin) {
-        document.querySelectorAll('[data-alma-texte]').forEach(function (el) { el.textContent = el.dataset.apres; });
-        document.querySelectorAll('[data-tb="avant"]').forEach(function (el) { el.hidden = true; });
-        document.querySelectorAll('[data-tb="apres"]').forEach(function (el) { el.hidden = false; });
-      }
-      if (now >= new Date(fin.getTime() + ALMA_EVENT.masquerApres * 864e5)) {
-        document.querySelectorAll('.nav-cta').forEach(function (a) { a.href = 'tickets.html'; });
-      }
+      var API = 'https://chezmacha-assistant.vercel.app/api/agenda';
+      var MAIL = 'info@chezmacha.be';
+      var JOURS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
+      var MOIS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
       var bloc = document.getElementById('prochaine-date');
       if (!bloc) return;
-      var masquage = new Date(fin.getTime() + ALMA_EVENT.masquerApres * 864e5);
-      var sticky = document.querySelector('.sticky-reserve');
-      // La barre du bas disparaît le jour J à 23h59
-      var finBarre = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate(), 23, 59, 59);
-      if (sticky && now > finBarre) { sticky.remove(); sticky = null; }
+      var carte = bloc.querySelector('.alma-card');
 
-      if (now >= masquage) { bloc.remove(); return; }
-      if (now >= fin) {
-        bloc.querySelector('.alma-card').hidden = true;
-        bloc.querySelector('.alma-merci').hidden = false;
-        return;
+      function esc(x) {
+        return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
       }
+      function heureFr(h) { return h ? h.replace(':', 'h').replace(/h00$/, 'h') : ''; }
+      function adresse(sl) { return [sl.rue, [sl.code_postal, sl.ville].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
+      function debutDe(p) { return new Date(p.date + 'T' + (p.heure || '20:00') + ':00'); }
+      // La soirée reste « à venir » jusqu'à 4 h après son début.
+      function finDe(p) { return new Date(debutDe(p).getTime() + 4 * 36e5); }
+      function liste(noms) { return noms.length < 2 ? noms.join('') : noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1]; }
 
-      var btn = bloc.querySelector('.alma-btn');
-      if (ALMA_EVENT.reservation) { btn.href = ALMA_EVENT.reservation; btn.target = '_blank'; btn.rel = 'noopener'; }
+      function afficher(p, autres) {
+        var now = new Date(), d = debutDe(p), salle = p.salle || {};
+        var quand = d.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        quand = quand.charAt(0).toUpperCase() + quand.slice(1);
+        var court = JOURS[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+        var sujet = 'Réservation – ' + p.titre + ' – ' + quand;
+        var corps = 'Bonjour Macha, je souhaite réserver ___ place(s) pour ' + p.titre + ' le ' + quand +
+          (p.heure ? ' à ' + heureFr(p.heure) : '') + (salle.nom ? ' à ' + salle.nom : '') + '.\n\nNom : ___ / Téléphone : ___';
+        var mailto = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 
-      // Compte à rebours en jours calendaires (J-X), puis « C'est ce soir »
-      var cd = bloc.querySelector('.alma-countdown');
-      var j0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      var j1 = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
-      var jours = Math.round((j1 - j0) / 864e5);
-      if (jours > 0) { cd.textContent = 'J-' + jours; }
-      else { cd.textContent = now < debut ? "C'est ce soir !" : 'En ce moment !'; cd.classList.add('is-soir'); }
+        // Calendrier
+        bloc.querySelector('.alma-cal-j').textContent = JOURS[d.getDay()];
+        bloc.querySelector('.alma-cal-d').textContent = d.getDate();
+        bloc.querySelector('.alma-cal-m').textContent = MOIS[d.getMonth()];
+        // Badge : « Complet » si la soirée affiche complet, sinon rien
+        var badge = bloc.querySelector('.alma-tags .cm-badge');
+        if (badge) { badge.textContent = 'Complet'; badge.style.display = p.complet ? '' : 'none'; }
+        // Titre : le nom de la salle en surligné s'il apparaît dans le titre
+        var titre = esc(p.titre);
+        if (salle.nom) {
+          var court2 = esc(salle.nom.split(/\s+(Coffee|Bar|Café|Cafe|Restaurant|Resto)\b/i)[0]);
+          if (court2 && titre.indexOf(court2) !== -1) titre = titre.replace(court2, '<span class="hl">' + court2 + '</span>');
+        }
+        var h2 = bloc.querySelector('.alma-title');
+        h2.innerHTML = titre;
+        h2.style.whiteSpace = 'normal'; // les titres de l'app peuvent être longs : retour à la ligne permis
+        bloc.querySelector('.alma-meta').innerHTML = '<strong>' + esc(quand) + (p.heure ? ' — ' + esc(heureFr(p.heure)) : '') + '</strong>';
+        var lieu = bloc.querySelector('.alma-lieu');
+        if (salle.nom) {
+          var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([salle.nom, adresse(salle)].filter(Boolean).join(', '));
+          lieu.innerHTML = '📍 <a href="' + esc(maps) + '" target="_blank" rel="noopener">' + esc(salle.nom) + '</a>' + (adresse(salle) ? ' · ' + esc(adresse(salle)) : '');
+          lieu.style.display = '';
+        } else lieu.style.display = 'none';
+        var noms = (p.line_up || []).map(function (a) { return a.nom; }).filter(Boolean);
+        var txt = bloc.querySelector('.alma-txt');
+        txt.textContent = noms.length ? 'Avec ' + liste(noms) + '.' : (p.description || '').split('\n')[0];
+        var prix = bloc.querySelector('.alma-prix');
+        prix.textContent = p.prix || '';
+        prix.style.display = p.prix ? '' : 'none';
 
-      // Barre mobile du bas : pointe vers ALMA tant que la date est à venir
-      if (sticky) {
-        sticky.querySelector('.sticky-reserve-text').innerHTML = '<strong>' + (jours > 0 ? 'J-' + jours + ' · ' : '') + 'Jeu. 26 nov. · 19h30</strong>ALMA, Watermael-Boitsfort';
-        var sb = sticky.querySelector('.sticky-reserve-btn');
-        sb.removeAttribute('data-lien');
-        sb.removeAttribute('target');
-        sb.href = btn.href;
-        if (btn.target) { sb.target = '_blank'; sb.rel = 'noopener'; }
-        sb.textContent = 'Je réserve';
-        // Réserve la place de la barre en bas de page (elle ne cache jamais le footer)
-        var caler = function () { document.body.style.paddingBottom = getComputedStyle(sticky).display === 'none' ? '' : sticky.offsetHeight + 'px'; };
-        caler(); addEventListener('resize', caler); addEventListener('load', caler);
-        // Masquée quand le bloc ALMA est à l'écran
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (e) { sticky.classList.toggle('sticky-off', e[0].isIntersecting); }).observe(bloc);
+        var btn = bloc.querySelector('.alma-btn');
+        if (p.complet) {
+          btn.removeAttribute('href');
+          btn.textContent = 'Complet';
+          btn.setAttribute('aria-disabled', 'true');
+          btn.style.opacity = '0.6';
+          bloc.querySelector('.alma-places').textContent = 'Plus de places pour cette date';
+        } else {
+          btn.href = mailto;
+        }
+        var suite = bloc.querySelector('.alma-suite');
+        if (suite && autres > 0) {
+          suite.innerHTML = 'Et ' + (autres === 1 ? 'une autre date' : autres + ' autres dates') + ' — <a href="tickets.html">voir tout l\'agenda</a>';
+        }
+
+        // Compte à rebours en jours calendaires (J-X), puis « C'est ce soir »
+        var cd = bloc.querySelector('.alma-countdown');
+        var j0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var j1 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var jours = Math.round((j1 - j0) / 864e5);
+        if (jours > 0) cd.textContent = 'J-' + jours;
+        else { cd.textContent = now < d ? "C'est ce soir !" : 'En ce moment !'; cd.classList.add('is-soir'); }
+
+        carte.hidden = false;
+        bloc.querySelector('.alma-merci').hidden = true;
+
+        // Bandeau du haut
+        var avant = document.querySelector('[data-tb="avant"]');
+        if (avant) {
+          avant.querySelector('.tb-txt').innerHTML = '🎤 ' + esc(court) + ' · ' + esc(p.titre) +
+            (p.prix ? ' · <span style="white-space:nowrap">' + esc(p.prix) + '</span>' : '');
+          avant.hidden = false;
+          document.querySelectorAll('[data-tb="apres"]').forEach(function (el) { el.hidden = true; });
+        }
+        document.querySelectorAll('.nav-cta').forEach(function (a) { a.href = '#prochaine-date'; });
+
+        // Barre mobile du bas
+        var sticky = document.querySelector('.sticky-reserve');
+        if (sticky) {
+          sticky.querySelector('.sticky-reserve-text').innerHTML = '<strong>' + (jours > 0 ? 'J-' + jours + ' · ' : '') +
+            esc(court) + (p.heure ? ' · ' + esc(heureFr(p.heure)) : '') + '</strong>' + esc([salle.nom, salle.ville].filter(Boolean).join(', '));
+          var sb = sticky.querySelector('.sticky-reserve-btn');
+          sb.removeAttribute('data-lien');
+          sb.removeAttribute('target');
+          sb.href = p.complet ? 'tickets.html' : mailto;
+          sb.textContent = p.complet ? "Voir l'agenda" : 'Je réserve';
+          // Masquée quand le bloc « Prochaine date » est à l'écran
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (e) { sticky.classList.toggle('sticky-off', e[0].isIntersecting); }).observe(bloc);
+          }
         }
       }
+
+      function aucune() {
+        // Pas de plateau à venir : « Prochaine date bientôt » + inscription ; le menu mène à l'agenda.
+        document.querySelectorAll('.nav-cta').forEach(function (a) { a.href = 'tickets.html'; });
+      }
+
+      // Réserve la place de la barre du bas (elle ne cache jamais le footer)
+      var sticky0 = document.querySelector('.sticky-reserve');
+      if (sticky0) {
+        var caler = function () { document.body.style.paddingBottom = getComputedStyle(sticky0).display === 'none' ? '' : sticky0.offsetHeight + 'px'; };
+        caler(); addEventListener('resize', caler); addEventListener('load', function () { caler(); setTimeout(caler, 1500); });
+      }
+
+      var ctrl = 'AbortController' in window ? new AbortController() : null;
+      if (ctrl) setTimeout(function () { ctrl.abort(); }, 8000);
+      fetch(API, ctrl ? { signal: ctrl.signal } : {})
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          var now = new Date();
+          var aVenir = (data.plateaux || [])
+            .filter(function (p) { return p && p.date && finDe(p) > now; })
+            .sort(function (a, b) { return debutDe(a) - debutDe(b); });
+          if (aVenir.length) afficher(aVenir[0], aVenir.length - 1);
+          else aucune();
+        })
+        .catch(aucune);
     })();
   </script>
   <script>
