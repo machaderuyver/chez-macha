@@ -2782,7 +2782,7 @@
         var badge = bloc.querySelector('.alma-tags .cm-badge');
         if (badge) { badge.textContent = 'Complet'; badge.style.display = p.complet ? '' : 'none'; }
         // Titre : le nom de la salle en surligné s'il apparaît dans le titre
-        var titre = esc(p.titre);
+        var titre = esc(p.titre).replace(/ ([!?:;»])/g, '&nbsp;$1'); // ponctuation française : jamais seule en début de ligne
         if (salle.nom) {
           var court2 = esc(salle.nom.split(/\s+(Coffee|Bar|Café|Cafe|Restaurant|Resto)\b/i)[0]);
           if (court2 && titre.indexOf(court2) !== -1) titre = titre.replace(court2, '<span class="hl">' + court2 + '</span>');
