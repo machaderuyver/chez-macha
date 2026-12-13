@@ -60,12 +60,12 @@
     ciel.style.height = H + 'px';
     ciel.innerHTML = '';
     var mobile = W < 768;
-    var n = Math.min(Math.round(H / (mobile ? 70 : 38)), mobile ? 160 : 220);
+    var n = Math.min(Math.round(H / (mobile ? 42 : 22)), mobile ? 260 : 380);
     var frag = document.createDocumentFragment();
     for (var k = 0; k < n; k++) {
       var r = hasard(), s = document.createElement('span');
-      if (r < 0.5) { s.className = 'et'; s.textContent = '✦'; s.style.fontSize = (0.55 + hasard() * 0.9) + 'rem'; }
-      else if (r < 0.8) { s.className = 'fl'; s.textContent = '❄︎'; s.style.fontSize = (0.6 + hasard() * 0.8) + 'rem'; }
+      if (r < 0.5) { s.className = 'et'; s.textContent = '✦'; s.style.fontSize = (0.6 + hasard() * 1.1) + 'rem'; }
+      else if (r < 0.8) { s.className = 'fl'; s.textContent = '❄︎'; s.style.fontSize = (0.65 + hasard() * 1.0) + 'rem'; }
       else { s.className = 'pt'; s.textContent = '✧'; s.style.fontSize = (0.45 + hasard() * 0.5) + 'rem'; }
       s.style.left = (hasard() * 97) + '%';
       s.style.top = (hasard() * (H - 20)) + 'px';
