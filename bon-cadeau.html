@@ -21,8 +21,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Chez Macha" />
-  <meta name="description" content="Offrez un bon cadeau Chez Macha — une soirée stand-up inoubliable. 30€, 50€ ou 100€." />
-  <title>Bon cadeau — Chez Macha</title>
+  <meta name="description" content="Offrez une carte cadeau Chez Macha — 25 €, 50 €, 75 € ou montant libre, pour un seul en scène ou un plateau stand-up." />
+  <title>Carte cadeau — Chez Macha</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600;700;800;900&family=Didact+Gothic&display=swap" rel="stylesheet" />
@@ -77,7 +77,7 @@
 
     .montant-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 0.75rem;
       margin-bottom: 2rem;
     }
@@ -200,8 +200,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Chez Macha" />
   <meta property="og:url" content="https://www.chezmacha.be/bon-cadeau.html" />
-  <meta property="og:title" content="Bon cadeau — Chez Macha" />
-  <meta property="og:description" content="Offrez un bon cadeau Chez Macha — une soirée stand-up inoubliable. 30€, 50€ ou 100€." />
+  <meta property="og:title" content="Carte cadeau — Chez Macha" />
+  <meta property="og:description" content="Offrez une carte cadeau Chez Macha : un seul en scène ou un plateau stand-up, au choix. Valable 1 an." />
   <meta property="og:image" content="https://www.chezmacha.be/macha.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/responsive.css?v=20260803" />
@@ -237,16 +237,16 @@
     </a>
 
     <p class="label">Idée cadeau</p>
-    <h1>Bon <span>cadeau</span></h1>
+    <h1>Carte <span>cadeau</span></h1>
     <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:2rem;max-width:520px;">
-      Offrez une soirée stand-up inoubliable. Le destinataire choisit lui-même la date qui lui convient.
+      Offrez du rire&nbsp;! La carte cadeau vaut pour un <strong>seul en scène</strong> (billet) ou un <strong>plateau stand-up</strong> Chez Macha, au choix. Le destinataire choisit lui-même la date.
     </p>
 
     <div class="gift-hero">
       <div class="gift-icon">🎭</div>
       <div class="gift-hero-text">
         <h2>Comment ça marche ?</h2>
-        <p>Choisissez un montant, remplissez le formulaire, effectuez le virement bancaire. Vous recevrez le bon cadeau PDF personnalisé sous 48h.</p>
+        <p>Choisissez un montant, remplissez le formulaire et faites le virement. Dès réception, vous recevez la carte cadeau en PDF personnalisé, à imprimer ou à transférer. Valable <strong>1 an</strong>, utilisable en une ou plusieurs fois.</p>
       </div>
     </div>
 
@@ -254,27 +254,39 @@
       <p class="section-label">1. Choisissez le montant</p>
       <div class="montant-grid">
         <label>
-          <input type="radio" name="montant" value="30" required />
+          <input type="radio" name="montant" value="25" required />
           <span class="montant-card">
-            <span class="montant-prix">30€</span>
-            <span class="montant-label">Essentiel</span>
+            <span class="montant-prix">25€</span>
+            <span class="montant-label">1 seul en scène</span>
           </span>
         </label>
         <label>
           <input type="radio" name="montant" value="50" />
           <span class="montant-card">
             <span class="montant-prix">50€</span>
-            <span class="montant-label">Populaire</span>
+            <span class="montant-label">Pour deux</span>
           </span>
         </label>
         <label>
-          <input type="radio" name="montant" value="100" />
+          <input type="radio" name="montant" value="75" />
           <span class="montant-card">
-            <span class="montant-prix">100€</span>
-            <span class="montant-label">Premium</span>
+            <span class="montant-prix">75€</span>
+            <span class="montant-label">Généreux</span>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="montant" value="libre" />
+          <span class="montant-card">
+            <span class="montant-prix">€ ?</span>
+            <span class="montant-label">Montant libre</span>
           </span>
         </label>
       </div>
+      <div class="form-field" id="libre-field" style="display:none;margin-top:0.75rem;">
+        <label for="montant_libre">Montant libre (de 10 à 300 €)</label>
+        <input type="number" id="montant_libre" min="10" max="300" step="1" placeholder="40" inputmode="numeric" />
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.75rem;">Les places de seul en scène coûtent entre 18 et 30&nbsp;€. Aux plateaux (entrée libre, paiement au chapeau), la carte sert de chapeau et vous garantit une place.</p>
 
       <hr class="divider" />
 
@@ -298,21 +310,25 @@
 
       <p class="section-label">3. Le destinataire <span style="text-transform:none;letter-spacing:0;font-size:0.75rem;color:#555e70;">(optionnel)</span></p>
       <div class="form-field">
-        <label for="prenom_destinataire">Prénom du destinataire <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#555e70;">(pour personnaliser le bon)</span></label>
+        <label for="prenom_destinataire">Prénom du destinataire <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#555e70;">(pour personnaliser la carte)</span></label>
         <input type="text" id="prenom_destinataire" name="prenom_destinataire" placeholder="Jean" />
       </div>
       <div class="form-field">
-        <label for="message">Message personnel <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#555e70;">(inclus sur le bon)</span></label>
-        <textarea id="message" name="message" placeholder="Joyeux anniversaire ! Profite bien de cette soirée…"></textarea>
+        <label for="message">Message personnel <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#555e70;">(imprimé sur la carte, 300 caractères max.)</span></label>
+        <textarea id="message" name="message" maxlength="300" placeholder="Joyeux Noël ! Profite bien de cette soirée…"></textarea>
+      </div>
+      <div style="position:absolute;left:-9999px;" aria-hidden="true">
+        <label for="site_web">Ne pas remplir</label>
+        <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off" />
       </div>
 
       <button type="submit" class="btn-gift" id="submitBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        Commander mon bon cadeau
+        Commander ma carte cadeau
       </button>
     </form>
 
-    <!-- Fallback virement (PHP indisponible) -->
+    <!-- Instructions de virement (affichées après la commande) -->
     <div id="virement-block">
       <h3>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -320,11 +336,11 @@
       </h3>
       <div class="virement-row">
         <span class="virement-key">Bénéficiaire</span>
-        <span class="virement-val">ASBL Ririkou (Chez Macha)</span>
+        <span class="virement-val" id="virement-beneficiaire">ASBL Ririkou (Chez Macha)</span>
       </div>
       <div class="virement-row">
         <span class="virement-key">IBAN</span>
-        <span class="virement-val"><strong>BE73 0689 5870 2860</strong></span>
+        <span class="virement-val"><strong id="virement-iban">BE73 0689 5870 2860</strong></span>
       </div>
       <div class="virement-row">
         <span class="virement-key">Montant</span>
@@ -335,7 +351,7 @@
         <span class="virement-val"><strong id="virement-communication">—</strong></span>
       </div>
       <div class="virement-notice">
-        <strong>Dès réception du virement</strong>, vous recevrez votre bon cadeau PDF par email sous <strong>48h</strong>.
+        <span id="virement-mail">Ces informations vous ont aussi été envoyées par email.</span> <strong>Dès réception du virement</strong>, vous recevez la carte cadeau PDF par email, en général sous <strong>48h</strong>.
       </div>
       <a href="tickets.html" class="btn btn-outline" style="display:inline-block;margin-top:1.5rem;">Voir l'agenda</a>
     </div>
@@ -351,6 +367,15 @@
   </footer>
 
   <script>
+    var API = 'https://chezmacha-assistant.vercel.app/api/gift-cards';
+    document.querySelectorAll('input[name="montant"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var libre = document.querySelector('input[name="montant"]:checked').value === 'libre';
+        document.getElementById('libre-field').style.display = libre ? 'flex' : 'none';
+        if (libre) document.getElementById('montant_libre').focus();
+      });
+    });
+
     document.getElementById('bonCadeauForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
@@ -362,41 +387,45 @@
       var message = document.getElementById('message').value.trim();
 
       if (!montantRadio) { alert('Merci de choisir un montant.'); return; }
+      var montantVal = montantRadio.value === 'libre' ? Number(document.getElementById('montant_libre').value) : Number(montantRadio.value);
+      if (!(montantVal >= 10 && montantVal <= 300)) { alert('Merci d\'indiquer un montant entre 10 et 300 €.'); document.getElementById('montant_libre').focus(); return; }
       if (!prenom || !nom) { alert('Merci de renseigner votre prénom et nom.'); return; }
       if (!email || !email.includes('@')) { document.getElementById('email').focus(); return; }
 
-      var montantVal = montantRadio.value;
-      var communication = 'Bon cadeau ' + montantVal + '€ ' + prenom;
       var btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Envoi en cours…';
 
-      var formData = new FormData(document.getElementById('bonCadeauForm'));
-
-      fetch('envoyer-bon-cadeau.php', { method: 'POST', body: formData })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (data.ok) {
-            /* GA4 */
-            gtag('event', 'begin_checkout', { currency: 'EUR', value: parseFloat(montantVal), items: [{ item_name: 'Bon cadeau Chez Macha', price: parseFloat(montantVal), quantity: 1 }] });
-            /* Redirection vers la page de confirmation complète */
-            var params = new URLSearchParams({ id: data.id, montant: montantVal, prenom: prenom, prenom_destinataire: prenomDest, message: message });
-            window.location.href = 'confirmation-bon-cadeau.html?' + params.toString();
-          } else {
-            showFallback(montantVal, communication, btn);
-          }
+      fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'order', montant: montantVal, prenom: prenom, nom: nom, email: email,
+          prenom_destinataire: prenomDest, message: message,
+          site_web: document.getElementById('site_web').value
         })
-        .catch(function() { showFallback(montantVal, communication, btn); });
+      })
+        .then(function(r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function(res) {
+          if (!res.ok || !res.d.ok) throw new Error(res.d.error || 'Erreur');
+          var d = res.d;
+          if (typeof gtag === 'function') gtag('event', 'begin_checkout', { currency: 'EUR', value: montantVal, items: [{ item_name: 'Carte cadeau Chez Macha', price: montantVal, quantity: 1 }] });
+          document.getElementById('virement-montant').textContent = montantVal + ' €';
+          document.getElementById('virement-communication').textContent = d.communication;
+          if (d.iban) document.getElementById('virement-iban').textContent = d.iban;
+          if (d.beneficiaire) document.getElementById('virement-beneficiaire').textContent = d.beneficiaire;
+          if (!d.email_envoye) document.getElementById('virement-mail').textContent = 'Notez bien ces informations.';
+          document.getElementById('bonCadeauForm').style.display = 'none';
+          var block = document.getElementById('virement-block');
+          block.style.display = 'block';
+          block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Commander ma carte cadeau';
+          alert((err && err.message && err.message !== 'Erreur' && err.message !== 'Failed to fetch' ? err.message + '\n\n' : '') + 'La commande n\'a pas pu être enregistrée. Réessayez dans un instant, ou écrivez-nous à info@chezmacha.be.');
+        });
     });
-
-    function showFallback(montant, communication, btn) {
-      document.getElementById('virement-montant').textContent = montant + '€';
-      document.getElementById('virement-communication').textContent = communication;
-      var block = document.getElementById('virement-block');
-      block.style.display = 'block';
-      block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      btn.textContent = 'Commande envoyée';
-    }
   </script>
   <script>
     (function() {
