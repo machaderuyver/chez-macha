@@ -1,4 +1,4 @@
-/* Badge « Joyeuses fêtes » au-dessus du titre de l'accueil — affiché automatiquement
+/* Badge « Joyeuses fêtes » + étoiles et flocons scintillants sur la page d'accueil — affiché automatiquement
    du 1er décembre au 6 janvier. Aperçu hors saison : ?noel=1 ; masquer : ?noel=0 */
 (function () {
   var q = new URLSearchParams(location.search).get('noel');
@@ -32,36 +32,52 @@
     '<span class="fetes-etoile e3" aria-hidden="true">✦</span>';
   h1.parentNode.insertBefore(b, h1);
 
-  // Étoiles et flocons qui scintillent sur place autour du texte d'accueil
-  var zone = h1.parentNode;
-  if (getComputedStyle(zone).position === 'static') zone.style.position = 'relative';
+  // Étoiles et flocons qui scintillent sur place, sur toute la page d'accueil
   var css2 = document.createElement('style');
   css2.textContent =
-    '.fetes-ciel{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}' +
-    '.fetes-ciel span{position:absolute;line-height:1;animation:fetesScintille 2.6s ease-in-out infinite}' +
-    '.fetes-ciel .et{color:#F4C21A;text-shadow:0 0 8px rgba(244,194,26,.8)}' +
-    '.fetes-ciel .fl{color:#fff;opacity:.85;text-shadow:0 0 6px rgba(255,255,255,.7)}' +
-    '@media (max-width:768px){.fetes-ciel{right:auto;width:100vw}.fetes-ciel .pc{display:none}}' +
-    '@media (prefers-reduced-motion:reduce){.fetes-ciel span{animation:none}}';
+    '.fetes-ciel{position:absolute;top:0;left:0;width:100%;pointer-events:none;overflow:hidden;z-index:40}' +
+    '.fetes-ciel span{position:absolute;line-height:1;opacity:.6;will-change:transform,opacity;animation:fetesEclat var(--d) ease-in-out var(--dl) infinite}' +
+    '.fetes-ciel .et{color:#FFD23F;text-shadow:0 0 6px #F4C21A,0 0 14px rgba(244,194,26,.9)}' +
+    '.fetes-ciel .fl{color:#fff;text-shadow:0 0 6px #fff,0 0 12px rgba(180,220,255,.9)}' +
+    '.fetes-ciel .pt{color:#fff;text-shadow:0 0 4px #fff,0 0 10px #FFE58A}' +
+    '@keyframes fetesEclat{0%,100%{opacity:.05;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1.25) rotate(25deg)}55%{opacity:1;transform:scale(1.1) rotate(35deg)}}' +
+    '@keyframes fetesEclatDoux{0%,100%{opacity:.08}50%{opacity:1}}' +
+    '@media (prefers-reduced-motion:reduce){.fetes-ciel span{animation:fetesEclatDoux var(--d) ease-in-out var(--dl) infinite!important}}';
   document.head.appendChild(css2);
   var ciel = document.createElement('div');
   ciel.className = 'fetes-ciel';
   ciel.setAttribute('aria-hidden', 'true');
-  // [type, gauche %, haut %, taille rem, délai s, visible sur mobile]
-  var pts = [
-    ['et', 4, 8, 1.1, 0, 0], ['fl', 62, 6, 1.2, 0.6, 1], ['et', 88, 14, 0.8, 1.4, 1],
-    ['fl', 78, 30, 1.5, 0.3, 0], ['et', 70, 46, 0.9, 1.9, 0], ['fl', 92, 58, 1.1, 1.1, 1],
-    ['et', 2, 52, 0.8, 2.2, 0], ['fl', 6, 82, 1.3, 0.9, 0], ['et', 62, 97, 0.9, 1.6, 0],
-    ['fl', 84, 86, 1.3, 0.2, 1], ['et', 96, 36, 1.0, 2.5, 0], ['fl', 30, 4, 0.9, 1.8, 0],
-    ['et', 90, 32, 1.0, 0.5, 1], ['et', 66, 16, 0.8, 2.0, 1]
-  ];
-  pts.forEach(function (p) {
-    var s = document.createElement('span');
-    s.className = p[0] + (p[5] ? '' : ' pc');
-    s.textContent = p[0] === 'et' ? '✦' : '❄︎';
-    s.style.left = p[1] + '%'; s.style.top = p[2] + '%';
-    s.style.fontSize = p[3] + 'rem'; s.style.animationDelay = p[4] + 's';
-    ciel.appendChild(s);
-  });
-  zone.appendChild(ciel);
+  document.body.appendChild(ciel);
+
+  var graine = 7;
+  function hasard() { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; }
+  var dernierW = 0, dernierH = 0;
+  function remplir() {
+    var W = document.documentElement.clientWidth;
+    var H = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    if (W === dernierW && Math.abs(H - dernierH) < 50) return;
+    dernierW = W; dernierH = H; graine = 7;
+    ciel.style.height = H + 'px';
+    ciel.innerHTML = '';
+    var mobile = W < 768;
+    var n = Math.min(Math.round(H / (mobile ? 70 : 38)), mobile ? 160 : 220);
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < n; k++) {
+      var r = hasard(), s = document.createElement('span');
+      if (r < 0.5) { s.className = 'et'; s.textContent = '✦'; s.style.fontSize = (0.55 + hasard() * 0.9) + 'rem'; }
+      else if (r < 0.8) { s.className = 'fl'; s.textContent = '❄︎'; s.style.fontSize = (0.6 + hasard() * 0.8) + 'rem'; }
+      else { s.className = 'pt'; s.textContent = '✧'; s.style.fontSize = (0.45 + hasard() * 0.5) + 'rem'; }
+      s.style.left = (hasard() * 97) + '%';
+      s.style.top = (hasard() * (H - 20)) + 'px';
+      s.style.setProperty('--d', (1.4 + hasard() * 2.2) + 's');
+      s.style.setProperty('--dl', (-hasard() * 4) + 's');
+      frag.appendChild(s);
+    }
+    ciel.appendChild(frag);
+  }
+  remplir();
+  window.addEventListener('load', remplir);
+  var minuterie;
+  window.addEventListener('resize', function () { clearTimeout(minuterie); minuterie = setTimeout(remplir, 250); });
+  setTimeout(remplir, 2500);
 })();
