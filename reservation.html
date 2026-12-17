@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RG1ZZ7LY3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4RG1ZZ7LY3', { page_location: location.origin + location.pathname });
+  </script>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#F4C21A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chez Macha" />
+  <meta name="description" content="Réservez vos places pour les soirées stand-up Chez Macha : confirmation immédiate par email." />
+  <title>Réserver — Chez Macha</title>
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="strict-origin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600;700;800;900&family=Didact+Gothic&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20260803" />
+  <style>
+    body { font-size: 15px; line-height: 1.6; }
+    .page { max-width: 620px; }
+    .page h1 span { color: var(--yellow); }
+    [hidden] { display: none !important; }
+    .resa-carte { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.4rem; margin: 1.5rem 0; }
+    .resa-carte h2 { font-family: 'Jost', sans-serif; font-size: 1.2rem; font-weight: 900; line-height: 1.25; color: var(--yellow); margin: 0 0 0.5rem; }
+    .resa-carte p { margin: 0.2rem 0; color: var(--text); }
+    .resa-carte p.doux { color: var(--text-muted); font-size: 0.9rem; }
+    .resa-choix { display: block; text-decoration: none; transition: border-color 0.2s; }
+    .resa-choix:hover { border-color: var(--yellow); }
+    .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+    .champ { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+    .champ label, .champ .titre { font-family: 'Jost', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
+    .champ label small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-muted); }
+    .champ input { background: #060d1c; border: 1px solid rgba(244,194,26,0.3); color: var(--text); border-radius: 8px; padding: 0.7em 1em; font-family: 'Didact Gothic', sans-serif; font-size: 16px; width: 100%; box-sizing: border-box; }
+    .champ input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(244,194,26,0.15); }
+    .compteur { display: flex; align-items: center; gap: 1rem; }
+    .compteur button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--yellow); background: none; color: var(--yellow); font-size: 1.5rem; font-weight: 700; line-height: 1; cursor: pointer; }
+    .compteur button:disabled { opacity: 0.3; cursor: default; }
+    .compteur output { font-family: 'Jost', sans-serif; font-size: 1.9rem; font-weight: 900; min-width: 2ch; text-align: center; color: var(--text); }
+    .btn-resa { width: 100%; background: var(--yellow); color: #060917; font-family: 'Jost', sans-serif; font-size: 0.95rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; border: none; border-radius: 8px; padding: 1em; cursor: pointer; margin-top: 0.5rem; }
+    .btn-resa:hover { background: #ffd84a; }
+    .btn-resa:disabled { opacity: 0.6; cursor: default; }
+    .btn-resa:focus-visible, .compteur button:focus-visible, .resa-choix:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .erreur { background: rgba(215,25,32,0.15); border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; color: var(--text); }
+    .note { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.9rem; }
+    .note a, .erreur a { color: var(--yellow); }
+    .piege { position: absolute; left: -9999px; }
+    @media (max-width: 768px) {
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .page { padding-left: 1rem !important; padding-right: 1rem !important; box-sizing: border-box; }
+      .site-header { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; overflow: hidden !important; }
+    }
+    @media (max-width: 480px) { .champs { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="canonical" href="https://www.chezmacha.be/reservation.html" />
+  <link rel="stylesheet" href="/responsive.css?v=20260803" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="header-logo">
+        <img src="Logo_officiel_transparent.png" alt="Chez Macha" class="logo" />
+      </a>
+      <button class="hamburger" aria-label="Menu">&#9776;</button>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="asbl.html">ASBL</a></li>
+          <li><a href="tickets.html">Agenda</a></li>
+          <li><a href="lieux.html">Partenaires</a></li>
+          <li><a href="sponsors.html">Sponsors</a></li>
+          <li><a href="corporate.html">Corporate</a></li>
+          <li><a href="apropos.html">À propos</a></li>
+          <li><a href="galerie.html">Galerie</a></li>
+          <li><a href="newsletter.html">Contact</a></li>
+          <li><a href="presse.html">Presse</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <a href="tickets.html" class="back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 5-7 7 7 7"/></svg>
+      Agenda
+    </a>
+
+    <h1 id="titre" tabindex="-1">Je <span>réserve</span></h1>
+    <p id="chargement" role="status">Un instant…</p>
+    <div id="contenu" aria-live="polite"></div>
+
+    <form id="formulaire" novalidate hidden>
+      <div class="champ">
+        <span class="titre" id="lbl-places">Nombre de places</span>
+        <div class="compteur" role="group" aria-labelledby="lbl-places">
+          <button type="button" id="moins" aria-label="Une place en moins">−</button>
+          <output id="places" aria-live="polite">1</output>
+          <button type="button" id="plus" aria-label="Une place en plus">+</button>
+        </div>
+      </div>
+      <div class="champs">
+        <div class="champ"><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" maxlength="60" required /></div>
+        <div class="champ"><label for="nom">Nom</label><input id="nom" autocomplete="family-name" maxlength="60" required /></div>
+      </div>
+      <div class="champ"><label for="email">Email <small>(pour recevoir la confirmation)</small></label><input id="email" type="email" autocomplete="email" maxlength="120" required /></div>
+      <div class="champ"><label for="telephone">Téléphone <small>(facultatif)</small></label><input id="telephone" type="tel" autocomplete="tel" maxlength="30" /></div>
+      <div class="piege" aria-hidden="true"><label for="site_web">Ne pas remplir</label><input id="site_web" tabindex="-1" autocomplete="off" /></div>
+      <div id="erreur" class="erreur" role="alert" hidden></div>
+      <button type="submit" class="btn-resa" id="envoyer">Je réserve</button>
+      <p class="note">Vos coordonnées servent uniquement à gérer votre réservation. <a href="privacy.html">Vie privée</a></p>
+    </form>
+  </div>
+
+  <footer style="margin-top:5rem;padding:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <p style="font-size:0.78rem;color:var(--text-muted);">© 2026 Chez Macha · ASBL Ririkou · BE 1033.391.775. Tous droits réservés.</p>
+    <nav style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+      <a href="newsletter.html" style="font-family:'Jost',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;" onmouseover="this.style.color='#fcbc1c'" onmouseout="this.style.color=''">Contact & FAQ</a>
+      <a href="charte.html" style="font-family:'Jost',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;" onmouseover="this.style.color='#fcbc1c'" onmouseout="this.style.color=''">Charte des valeurs</a>
+      <a href="mailto:info@chezmacha.be" style="font-family:'Jost',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;" onmouseover="this.style.color='#fcbc1c'" onmouseout="this.style.color=''">info@chezmacha.be</a>
+    </nav>
+  </footer>
+
+  <script>
+    /* Réservation : événements publiés depuis l'app Chez Macha (rien à modifier ici à chaque date).
+       ?e=<événement> : formulaire ; sans paramètre : choix de la date ; ?annuler=<jeton> : annulation. */
+    (function () {
+      var BASE = 'https://chezmacha-assistant.vercel.app/api/';
+      var MAX = 10;
+      var $ = function (id) { return document.getElementById(id); };
+      var params = new URLSearchParams(location.search);
+      var contenu = $('contenu'), form = $('formulaire'), evenement = null, places = 1;
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function nb(n) { return n + ' place' + (n > 1 ? 's' : ''); }
+      function quand(p) {
+        var d = new Date(p.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return d.charAt(0).toUpperCase() + d.slice(1) + (p.heure ? ' à ' + p.heure.replace(':', 'h').replace(/h00$/, 'h') : '');
+      }
+      function lieu(s) { return [s.nom, s.rue, [s.code_postal, s.ville].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
+      function carte(p) {
+        return '<h2>' + esc(p.titre) + '</h2><p><strong>' + esc(quand(p)) + '</strong></p>' +
+          (p.salle && lieu(p.salle) ? '<p>' + esc(lieu(p.salle)) + '</p>' : '') + (p.prix ? '<p class="doux">' + esc(p.prix) + '</p>' : '');
+      }
+      function titre(html) { $('titre').innerHTML = html; }
+      function pret() { $('chargement').hidden = true; }
+      function message(html) { pret(); form.hidden = true; contenu.innerHTML = '<div class="resa-carte">' + html + '</div>'; }
+      function panne() {
+        message('<p>La réservation en ligne ne répond pas pour le moment.</p><p>Réessayez dans un instant, ou écrivez-nous à <a href="mailto:info@chezmacha.be" style="color:var(--yellow)">info@chezmacha.be</a>.</p>');
+      }
+      function appel(corps) {
+        return fetch(BASE + 'reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json().then(function (d) { d.http = r.status; return d; }); });
+      }
+      function erreur(txt, champ) {
+        $('erreur').textContent = txt; $('erreur').hidden = !txt;
+        if (champ) $(champ).focus();
+      }
+      function majPlaces(n) {
+        places = Math.min(MAX, Math.max(1, n));
+        $('places').textContent = places;
+        $('moins').disabled = places === 1; $('plus').disabled = places === MAX;
+        $('envoyer').textContent = 'Je réserve ' + nb(places);
+      }
+
+      // ── Annulation ──
+      var jeton = params.get('annuler');
+      if (jeton) {
+        titre('Annuler ma <span>réservation</span>');
+        history.replaceState(null, '', location.pathname);
+        appel({ action: 'voir', token: jeton }).then(function (d) {
+          if (!d.ok) { if (d.http === 404) return message('<p>' + esc(d.error) + '</p>'); return panne(); }
+          if (d.annulee) return message('<p>Cette réservation est déjà annulée.</p>');
+          message('<h2>' + esc(d.titre) + '</h2>' + (d.date ? '<p><strong>' + esc(quand(d)) + '</strong></p>' : '') +
+            '<p>' + nb(d.places) + ' au nom de ' + esc(d.prenom) + '</p><button type="button" class="btn-resa" id="confirmer" style="margin-top:1rem">Oui, j\'annule ' + nb(d.places) + '</button>');
+          $('confirmer').onclick = function () {
+            this.disabled = true; this.textContent = 'Un instant…';
+            appel({ action: 'annuler', token: jeton }).then(function (r) {
+              if (!r.ok) return panne();
+              message('<h2>C\'est annulé</h2><p>Merci d\'avoir prévenu : votre place fera un heureux. À une prochaine !</p><p class="doux"><a href="tickets.html" style="color:var(--yellow)">Voir les autres dates</a></p>');
+            }).catch(panne);
+          };
+        }).catch(panne);
+        return;
+      }
+
+      // ── Réservation ──
+      fetch(BASE + 'agenda', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          var liste = (data && data.plateaux) || [], id = params.get('e');
+          if (!liste.length) return message('<p>Pas de date ouverte à la réservation pour le moment.</p><p class="doux"><a href="index.html#newsletter" style="color:var(--yellow)">Être prévenu·e des prochaines dates</a></p>');
+          evenement = liste.filter(function (p) { return p.id === id; })[0] || (!id && liste.length === 1 ? liste[0] : null);
+          if (!evenement) {
+            pret();
+            contenu.innerHTML = (id ? '<p>Cette date n\'est plus disponible. Voici les prochaines :</p>' : '<p>Choisissez votre soirée :</p>') + liste.map(function (p) {
+              return p.complet ? '<div class="resa-carte" style="opacity:.6">' + carte(p) + '<p><strong>Complet</strong></p></div>'
+                : '<a class="resa-carte resa-choix" href="reservation.html?e=' + encodeURIComponent(p.id) + '">' + carte(p) + '</a>';
+            }).join('');
+            return;
+          }
+          if (evenement.complet) return message(carte(evenement) + '<p style="margin-top:.8rem"><strong>C\'est complet pour cette date !</strong></p><p class="doux"><a href="tickets.html" style="color:var(--yellow)">Voir les autres dates</a></p>');
+          pret();
+          contenu.innerHTML = '<div class="resa-carte">' + carte(evenement) + '</div>';
+          form.hidden = false; majPlaces(1);
+        }).catch(panne);
+
+      $('moins').onclick = function () { majPlaces(places - 1); };
+      $('plus').onclick = function () { majPlaces(places + 1); };
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = function (id) { return $(id).value.trim(); };
+        erreur('');
+        if (!v('prenom')) return erreur('Indiquez votre prénom.', 'prenom');
+        if (!v('nom')) return erreur('Indiquez votre nom.', 'nom');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) return erreur('Vérifiez votre adresse email : la confirmation y sera envoyée.', 'email');
+        var btn = $('envoyer'), mail = v('email'), n = places;
+        btn.disabled = true; btn.textContent = 'Un instant…';
+        appel({ action: 'reserver', evenement: evenement.id, places: n, prenom: v('prenom'), nom: v('nom'), email: mail, telephone: v('telephone'), site_web: $('site_web').value })
+          .then(function (d) {
+            btn.disabled = false; majPlaces(places);
+            if (!d.ok) return erreur(d.error || 'La réservation n\'a pas pu être enregistrée.');
+            if (typeof gtag === 'function') gtag('event', 'reservation', { event_label: evenement.titre, value: n });
+            titre('C\'est <span>réservé</span> !');
+            message(carte(evenement) + '<p style="margin-top:.8rem"><strong>' + nb(n) + '</strong> au nom de ' + esc(v('prenom') + ' ' + v('nom')) + '</p>' +
+              (d.email_envoye ? '<p>La confirmation part à l\'instant vers <strong>' + esc(mail) + '</strong>. Rien reçu ? Regardez dans vos indésirables.</p>'
+                : '<p>Votre place est bien enregistrée, mais le mail de confirmation n\'est pas parti. Faites une capture de cette page.</p>'));
+            $('titre').focus(); window.scrollTo(0, 0);
+          })
+          .catch(function () { btn.disabled = false; majPlaces(places); erreur('Pas de réponse du serveur. Réessayez, ou écrivez-nous à info@chezmacha.be.'); });
+      });
+    })();
+  </script>
+  <script>
+    (function() {
+      var hamburger = document.querySelector('.hamburger');
+      var nav = document.querySelector('.main-nav');
+      if (!hamburger || !nav) return;
+      hamburger.addEventListener('click', function() {
+        nav.classList.toggle('open');
+        hamburger.textContent = nav.classList.contains('open') ? '✕' : '☰';
+      });
+      document.querySelectorAll('.main-nav a').forEach(function(link) {
+        link.addEventListener('click', function() { nav.classList.remove('open'); hamburger.textContent = '☰'; });
+      });
+      document.querySelectorAll('.main-nav a').forEach(function(link) {
+        var page = window.location.pathname.split('/').pop() || 'index.html';
+        if (link.getAttribute('href') === page) link.classList.add('active');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,6 @@
    .event-card existants : aucun CSS ajouté. Les cartes écrites à la main restent en dessous. */
 (function () {
   var API = 'https://chezmacha-assistant.vercel.app/api/agenda';
-  var MAIL = 'info@chezmacha.be';
   var box = document.getElementById('agenda-auto');
   if (!box) return;
 
@@ -17,9 +16,6 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  }
-  function dateLongue(iso) {
-    return new Date(iso + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
   // Décalage horaire de Bruxelles à cette date (+01:00 l'hiver, +02:00 l'été), pour Google.
   function offsetBruxelles(iso) {
@@ -36,12 +32,7 @@
   function carte(p) {
     var d = new Date(p.date + 'T12:00:00');
     var lieu = [p.salle.nom, adresse(p.salle)].filter(Boolean).join(' · ');
-    var quand = dateLongue(p.date);
-    var sujet = 'Réservation – ' + p.titre + ' – ' + quand;
-    var corps = 'Bonjour Macha, je souhaite réserver ___ place(s) pour ' + p.titre + ' le ' + quand +
-      (p.heure ? ' à ' + p.heure.replace(':', 'h') : '') + (p.salle.nom ? ' à ' + p.salle.nom : '') +
-      '.\n\nNom : ___ / Téléphone : ___';
-    var mailto = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+    var lien = 'reservation.html?e=' + encodeURIComponent(p.id);
     var artistes = p.line_up.map(function (a) { return a.nom; }).join(', ');
 
     var corpsCarte =
@@ -65,7 +56,7 @@
     return '<div class="event-row featured" data-date="' + esc(p.date) + '" data-source="app">' +
       (p.complet
         ? '<div class="event-card" style="cursor:default;">' + corpsCarte + '</div>'
-        : '<a class="event-card" href="' + esc(mailto) + '" aria-label="Réserver par mail : ' + esc(p.titre) + '">' + corpsCarte + '</a>') +
+        : '<a class="event-card" href="' + esc(lien) + '" aria-label="Réserver : ' + esc(p.titre) + '">' + corpsCarte + '</a>') +
       (p.salle.nom ? '<a class="event-map" href="' + esc(maps) + '" target="_blank" rel="noopener">' + PIN_SVG +
         '<span class="event-map-label">' + esc(p.salle.nom) + '</span>' +
         (p.salle.ville ? '<span class="event-map-sub">' + esc(p.salle.ville) + '</span>' : '') +

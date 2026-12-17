@@ -2753,7 +2753,6 @@
        Source : https://chezmacha-assistant.vercel.app/api/agenda */
     (function () {
       var API = 'https://chezmacha-assistant.vercel.app/api/agenda';
-      var MAIL = 'info@chezmacha.be';
       var JOURS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
       var MOIS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
       var bloc = document.getElementById('prochaine-date');
@@ -2777,10 +2776,7 @@
         var quand = d.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         quand = quand.charAt(0).toUpperCase() + quand.slice(1);
         var court = JOURS[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
-        var sujet = 'Réservation – ' + p.titre + ' – ' + quand;
-        var corps = 'Bonjour Macha, je souhaite réserver ___ place(s) pour ' + p.titre + ' le ' + quand +
-          (p.heure ? ' à ' + heureFr(p.heure) : '') + (salle.nom ? ' à ' + salle.nom : '') + '.\n\nNom : ___ / Téléphone : ___';
-        var mailto = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+        var lienResa = 'reservation.html?e=' + encodeURIComponent(p.id);
 
         // Calendrier
         bloc.querySelector('.alma-cal-j').textContent = JOURS[d.getDay()];
@@ -2820,7 +2816,7 @@
           btn.style.opacity = '0.6';
           bloc.querySelector('.alma-places').textContent = 'Plus de places pour cette date';
         } else {
-          btn.href = mailto;
+          btn.href = lienResa;
         }
         var suite = bloc.querySelector('.alma-suite');
         if (suite && autres > 0) {
@@ -2856,7 +2852,7 @@
           var sb = sticky.querySelector('.sticky-reserve-btn');
           sb.removeAttribute('data-lien');
           sb.removeAttribute('target');
-          sb.href = p.complet ? 'tickets.html' : mailto;
+          sb.href = p.complet ? 'tickets.html' : lienResa;
           sb.textContent = p.complet ? "Voir l'agenda" : 'Je réserve';
           // Masquée quand le bloc « Prochaine date » est à l'écran
           if ('IntersectionObserver' in window) {
