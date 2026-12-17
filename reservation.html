@@ -57,6 +57,8 @@
     .erreur { background: rgba(215,25,32,0.15); border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; color: var(--text); }
     .note { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.9rem; }
     .note a, .erreur a { color: var(--yellow); }
+    .case { display: flex; align-items: flex-start; gap: 0.7rem; margin: 0.25rem 0 1.1rem; color: var(--text); font-size: 0.95rem; line-height: 1.4; cursor: pointer; }
+    .case input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: var(--yellow); cursor: pointer; }
     .piege { position: absolute; left: -9999px; }
     @media (max-width: 768px) {
       html, body { overflow-x: hidden; max-width: 100%; }
@@ -118,9 +120,10 @@
       <div class="champ"><label for="email">Email <small>(pour recevoir la confirmation)</small></label><input id="email" type="email" autocomplete="email" maxlength="120" required /></div>
       <div class="champ"><label for="telephone">Téléphone <small>(facultatif)</small></label><input id="telephone" type="tel" autocomplete="tel" maxlength="30" /></div>
       <div class="piege" aria-hidden="true"><label for="site_web">Ne pas remplir</label><input id="site_web" tabindex="-1" autocomplete="off" /></div>
+      <label class="case"><input type="checkbox" id="newsletter" /> <span>Je veux recevoir les prochaines dates de Chez Macha par mail</span></label>
       <div id="erreur" class="erreur" role="alert" hidden></div>
       <button type="submit" class="btn-resa" id="envoyer">Je réserve</button>
-      <p class="note">Vos coordonnées servent uniquement à gérer votre réservation. <a href="privacy.html">Vie privée</a></p>
+      <p class="note">Vos coordonnées servent à gérer votre réservation et, seulement si vous cochez la case, à vous annoncer nos prochaines dates (désinscription à tout moment). <a href="privacy.html">Vie privée</a></p>
     </form>
   </div>
 
@@ -233,7 +236,7 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) return erreur('Vérifiez votre adresse email : la confirmation y sera envoyée.', 'email');
         var btn = $('envoyer'), mail = v('email'), n = places;
         btn.disabled = true; btn.textContent = 'Un instant…';
-        appel({ action: 'reserver', evenement: evenement.id, places: n, prenom: v('prenom'), nom: v('nom'), email: mail, telephone: v('telephone'), site_web: $('site_web').value })
+        appel({ action: 'reserver', evenement: evenement.id, places: n, prenom: v('prenom'), nom: v('nom'), email: mail, telephone: v('telephone'), newsletter: $('newsletter').checked, site_web: $('site_web').value })
           .then(function (d) {
             btn.disabled = false; majPlaces(places);
             if (!d.ok) return erreur(d.error || 'La réservation n\'a pas pu être enregistrée.');
